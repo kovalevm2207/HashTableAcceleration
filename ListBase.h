@@ -7,32 +7,23 @@
 
 #include "color_print.h"
 
-// COLORS:
-// "#717171"
-// "#00a606"
-// "#9f00be"
-// "#a00000"
-// "#f79642"
-// "#81e6ff"
-// "#1114ff"
-// "#87c58a"
-// "#0f5f13"
+typedef unsigned long long ULL;
 
-const int MAX_INDEX     = 1 << 8;       // 256
-const int CANARY        = 0xACDC;
-const int POISON        = 0xC0CE;
-const int MAX_FILE_NAME = 100;
-
-typedef int ListData_t;
-
-//struct for dump
 typedef struct
 {
-    FILE*  dump_file;
-    int    count_img;
-    ListData_t dump_data;
-    long   dump_pos;
-    long   dump_free;
+    ULL hash;
+    ULL pos;
+    const char** ElemPtr;
+} ListData_t;
+
+// struct for dump - had commited for the happy time :)
+typedef struct
+{
+    FILE*  DumpFile;
+    int    CountImg;
+    ListData_t DumpData;
+    long   DumpPos;
+    long   DumpFree;
 } dot_file_s;
 
 typedef struct
@@ -64,18 +55,36 @@ typedef enum
     FREE_ELEM_NOT_POISON      = 1 << 15
 } ListErr_t;
 
-#define DATA(index) list->DataPtr[index]
-#define NEXT(index) list->next[index]
-#define PREV(index) list->prev[index]
-#define DATA_PTR    list->data
-#define NEXT_PTR    list->next
-#define PREV_PTR    list->prev
-#define LIST_FREE   list->free
-#define DUMP_FILE   list->file.dump_file
-#define COUNT_IMG   list->file.count_img
-#define DUMP_DATA   list->file.dump_data
-#define DUMP_POS    list->file.dump_pos
-#define DUMP_ELEM   list->file.dump_free
+// COLORS:
+// "#717171"
+// "#00a606"
+// "#9f00be"
+// "#a00000"
+// "#f79642"
+// "#81e6ff"
+// "#1114ff"
+// "#87c58a"
+// "#0f5f13"
+
+const int MAX_INDEX     = 1 << 8;       // 256
+//const ULL CANARY        = 0xACDC;
+const ULL POISON        = 0xC0CE;
+const int MAX_FILE_NAME = 100;
+
+#define DATA(index)      list->DataPtr[index]
+#define DATA_HASH(index) list->DataPtr[index].hash
+#define NEXT(index)      list->next[index]
+#define PREV(index)      list->prev[index]
+#define DATA_PTR         list->DataPtr
+#define NEXT_PTR         list->next
+#define PREV_PTR         list->prev
+#define LIST_FREE        list->free
+#define DUMP_FILE        list->file.DumpFile
+#define COUNT_IMG        list->file.CountImg
+#define DUMP_DATA        list->file.DumpData
+#define DUMP_DATA_HASH   list->file.DumpData.hash
+#define DUMP_POS         list->file.DumpPos
+#define DUMP_ELEM        list->file.DumpFree
 
 #ifdef DEBUG
     #define ON_DEBUG(func) func;

@@ -20,35 +20,37 @@ ListErr_t ListCtor(List_t*  list)
 
     CHECK_STATUS_AND_IF_NOK_RETURN((ListErr_t) *status)
 
-    ON_DEBUG(DUMP_FILE = StartHTMLfile();)
-    CHECK_PTR(DUMP_FILE, FILE)
-    CHECK_STATUS_AND_IF_NOK_RETURN(NULL_FILE)
+    // dump - had commited for the happy time :)
+    // ON_DEBUG(DUMP_FILE = StartHTMLfile();)
+    // CHECK_PTR(DUMP_FILE, FILE)
+    // CHECK_STATUS_AND_IF_NOK_RETURN(NULL_FILE)
 
-    DUMP_DATA =  0;
+    DUMP_DATA =  {};
     DUMP_POS  =  0;
     DUMP_ELEM = -1;
 
     LIST_FREE = 1;
-    DATA(0)   = POISON;
+    DATA_HASH(0) = POISON;
     NEXT(0)   = 0;
     PREV(0)   = 0;
 
     for (int i = 1; i < MAX_INDEX + 1; i++)
     {
-        DATA(i) = POISON;
+        DATA_HASH(i) = POISON;
         PREV(i) = i - 1;
         NEXT(i) = i + 1;
     }
 
     NEXT(MAX_INDEX) = 0;
 
-    COUNT_IMG = 1;
+    // dump - had commited for the happy time :)
+    // COUNT_IMG = 1;
 
     ON_DEBUG(ListVerify(list, status))
     CHECK_STATUS_AND_IF_NOK_RETURN((ListErr_t) *status)
-    ON_DEBUG(ListDump(list, status))
+    //ON_DEBUG(ListDump(list, status))
 
-    DUMP_DATA = POISON;
+    DUMP_DATA_HASH = POISON;
 
     return (ListErr_t) *status;
 }
@@ -83,7 +85,7 @@ long InsertAfter_(long pos, ListData_t value, List_t* list)
 
     ON_DEBUG(ListDump(list, status))
 
-    DUMP_DATA = POISON;
+    DUMP_DATA_HASH = POISON;
     DUMP_POS = 0;
 
     return DUMP_ELEM;
@@ -119,7 +121,7 @@ long InsertBefore_(long pos, ListData_t value, List_t* list)
 
     ON_DEBUG(ListDump(list, status))
 
-    DUMP_DATA = POISON;
+    DUMP_DATA_HASH = POISON;
     DUMP_POS = 0;
 
     return DUMP_ELEM;
@@ -133,7 +135,7 @@ long DeleteAfter_(long pos, List_t* list)
     CHECK_PTR(list, LIST)
     CHECK_STATUS_AND_IF_NOK_RETURN(-1)
 
-    DUMP_DATA = 0;
+    DUMP_DATA = {};
     DUMP_POS = pos;
     DUMP_ELEM = NEXT(pos);
 
@@ -149,7 +151,7 @@ long DeleteAfter_(long pos, List_t* list)
     PREV(LIST_FREE) = DUMP_ELEM;
 
     LIST_FREE = DUMP_ELEM;
-    DATA(DUMP_ELEM) = POISON;
+    DATA_HASH(DUMP_ELEM) = POISON;
 
     ON_DEBUG(ListVerify(list, status))
     CHECK_STATUS_AND_IF_NOK_RETURN(-1)
@@ -157,7 +159,7 @@ long DeleteAfter_(long pos, List_t* list)
     ON_DEBUG(ListDump(list, status))
 
     DUMP_POS = 0;
-    DUMP_DATA = POISON;
+    DUMP_DATA_HASH = POISON;
 
     return DUMP_ELEM;
 }
@@ -170,7 +172,7 @@ long DeleteBefore_(long pos, List_t* list)
     CHECK_PTR(list, LIST)
     CHECK_STATUS_AND_IF_NOK_RETURN(-1)
 
-    DUMP_DATA = 0;
+    DUMP_DATA = {};
     DUMP_POS = pos;
     DUMP_ELEM = PREV(pos);
 
@@ -186,20 +188,21 @@ long DeleteBefore_(long pos, List_t* list)
     PREV(LIST_FREE) = DUMP_ELEM;
 
     LIST_FREE = DUMP_ELEM;
-    DATA(DUMP_ELEM) = POISON;
+    DATA_HASH(DUMP_ELEM) = POISON;
 
     ON_DEBUG(ListVerify(list, status))
     CHECK_STATUS_AND_IF_NOK_RETURN(-1)
 
     ON_DEBUG(ListDump(list, status))
 
-    DUMP_DATA = POISON;
-    DUMP_POS = 0;
+    DUMP_DATA_HASH = POISON;
+    DUMP_POS = {};
 
     return DUMP_ELEM;
 }
 
-ListErr_t ListDump_(List_t* list, int* status, const char* func, const char* file, int line)
+// dump - had commited for the happy time :)
+/*ListErr_t ListDump_(List_t* list, int* status, const char* func, const char* file, int line)
 {
     assert(func != NULL);
     assert(file != NULL);
@@ -223,7 +226,7 @@ ListErr_t ListDump_(List_t* list, int* status, const char* func, const char* fil
     WriteInHtmlFile(list, (ListErr_t*) status, func, file, line);
 
     return LIST_OK;
-}
+}*/
 
 ListErr_t ListDtor_(List_t* list)
 {
@@ -240,7 +243,7 @@ ListErr_t ListDtor_(List_t* list)
     free(DATA_PTR);
 
     LIST_FREE = 0;
-    DUMP_DATA = 0;
+    DUMP_DATA = {};
     DUMP_POS = 0;
     DUMP_ELEM = 0;
     DUMP_FILE = NULL;
@@ -258,7 +261,7 @@ ListErr_t ListVerify(List_t* list, int* status)
     if (*status != LIST_OK && *status != LIST_OK + POISON_DATA) return (ListErr_t) *status;
 
     ON_DEBUG(printf("Проверка на случайное совпадение с POISON значений data у занятых элементов...\n"))
-    if (DUMP_DATA == POISON) *status |= POISON_DATA;
+    if (DUMP_DATA_HASH == POISON) *status |= POISON_DATA;
 
     *status |= check_prev_and_next(list);
     ON_DEBUG(printf("Проверка на валидное значение free...\n"))
@@ -267,7 +270,7 @@ ListErr_t ListVerify(List_t* list, int* status)
     ON_DEBUG(printf("Проверка на допустимое значение передаваемого аргумента функции вставки или удаления...\n"))
     if (DUMP_POS > MAX_INDEX || DUMP_POS < 0) *status |= INVALID_INDEX_IN_FUNC_ARG;
 
-    if (DATA(LIST_FREE) != POISON) *status |= FREE_ELEM_NOT_POISON;
+    if (DATA_HASH(LIST_FREE) != POISON) *status |= FREE_ELEM_NOT_POISON;
 
     return LIST_OK;
 }
@@ -301,7 +304,7 @@ ListErr_t check_prev_and_next(List_t* list)
                 ON_DEBUG(printf(RED_COLOR "У элемента с индексом %d недопустимое значение %s\n" RESET, cur_index, errors[error].verify_name));
                 status |= errors[error].invalid_index;
             }
-            else if (DATA(cur_index) != POISON)
+            else if (DATA_HASH(cur_index) != POISON)
             {
                 ON_DEBUG(printf(GREEN_COLOR " Значение %s индекса %d корректное\n" RESET, errors[error].verify_name, cur_index));
                 long index = cur_index;
@@ -335,5 +338,7 @@ ListErr_t check_prev_and_next(List_t* list)
 }
 
 long get_next(List_t* list, long index) {return NEXT(index);}
+
 long get_prev(List_t* list, long index) {return PREV(index);}
+
 long get_free(List_t* list, long index) {(void) index; return LIST_FREE;}
