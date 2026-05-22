@@ -7,21 +7,21 @@
 
 typedef ListData_t Elem_t;
 typedef List_t HTData_t;
-typedef ElemData_t const char*;
+typedef const char* ElemData_t;
 
 typedef struct
 {
-    HTData_t* table;                                    // array of list's structures
-    ULL (* HashFunc)(const char* const elem) HashFunc;  // ptr on function for hashing
-    ULL size;                                           // sizeof(table)
+    ULL size;                                  // sizeof(table)
+    ULL (* HashFunc)(const char* const elem);  // ptr on function for hashing
+    ElemData_t source;                         // source for building hash table
+    HTData_t* table;                           // array of list's structures
 } HashTable_t;
 
 
-HashTable_t* CreateHashTable(FILE* Source, size_t ElemNum, size_t HTSize, ULL (* HashFunc)(const char* const elem));
-
+HashTable_t CreateHashTable(const char* const Source, size_t HTSize, ULL (* HashFunc)(const char* const elem));
 bool DtorHashTable(HashTable_t** ptr);
-
 Elem_t FindElem(HashTable_t* HashTable, ElemData_t elem);
+size_t FileSize(FILE* file);
 
 
 #endif
